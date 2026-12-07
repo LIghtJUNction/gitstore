@@ -1,0 +1,68 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      - uses: actions/setup-go@7a3fe6cf4cb3a834922a1244abfce67bcef6a0c5
+        with:
+          go-version: '1.27.2'
+          cache: true
+      - run: go test -race -count=1 ./...
+  build:
+    needs: verify
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        goos: [linux, darwin]
+        goarch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      - uses: actions/setup-go@7a3fe6cf4cb3a834922a1244abfce67bcef6a0c5
+        with:
+          go-version: '1.27.2'
+          cache: true
+      - name: Build CLI
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: '0'
+          RELEASE_VERSION: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist/package
+          go build -trimpath -ldflags "-s -w -X main.version=$RELEASE_VERSION" -o dist/package/gitstore ./cmd/gitstore
+          cp LICENSE NOTICE dist/package/
+          tar -C dist/package -czf "dist/gitstore-${RELEASE_VERSION}-${GOOS}-${GOARCH}.tar.gz" gitstore LICENSE NOTICE
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gitstore-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/*.tar.gz
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: gitstore-*
+          path: dist
+          merge-multiple: true
+      - name: Include license notices
+        run: cp LICENSE NOTICE dist/
+      - name: Checksum release assets
+        working-directory: dist
+        run: sha256sum gitstore-*.tar.gz LICENSE NOTICE > SHA256SUMS
+      - name: Publish binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_VERSION" dist/* --verify-tag --title "$RELEASE_VERSION" --generate-notes

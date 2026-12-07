@@ -1,0 +1,4 @@
+/gitstore
+/dist/
+*.test
+*.out
