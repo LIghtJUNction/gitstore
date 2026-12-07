@@ -176,8 +176,8 @@ func (s *Service) mutate(ctx context.Context, fn func(*state) (bool, error)) err
 		if err != nil {
 			return ErrUnavailable
 		}
-		if len(raw) > maxStateBytes {
-			return ErrCapacity
+		if err := checkStateCapacity(st, len(raw)); err != nil {
+			return err
 		}
 		blob, err := s.git(ctx, raw, "hash-object", "-w", "--stdin")
 		if err != nil {

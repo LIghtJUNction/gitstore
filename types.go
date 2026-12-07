@@ -314,14 +314,15 @@ type voucher struct {
 }
 type storedOrder struct {
 	Order
-	VoucherID   string         `json:"voucher_id,omitempty"`
-	StockIDs    []string       `json:"stock_ids"`
-	Plan        string         `json:"age_workflow"`
-	RequestHash string         `json:"request_hash"`
-	Payment     PaymentReceipt `json:"payment"`
-	Settlement  PaymentReceipt `json:"settlement"`
-	DeliveryRef string         `json:"delivery_ref,omitempty"`
-	Checkout    string         `json:"age_checkout,omitempty"`
+	VoucherID     string         `json:"voucher_id,omitempty"`
+	StockIDs      []string       `json:"stock_ids"`
+	Plan          string         `json:"age_workflow"`
+	RequestHash   string         `json:"request_hash"`
+	Payment       PaymentReceipt `json:"payment"`
+	Settlement    PaymentReceipt `json:"settlement"`
+	DeliveryRef   string         `json:"delivery_ref,omitempty"`
+	Checkout      string         `json:"age_checkout,omitempty"`
+	CapacityBytes int            `json:"capacity_bytes,omitempty"`
 }
 type storedFile struct {
 	File

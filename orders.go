@@ -71,6 +71,11 @@ func (s *Service) CreateOrder(ctx context.Context, actor Actor, in OrderInput) (
 			if err := s.fulfill(ctx, st, &result); err != nil {
 				return false, err
 			}
+		} else {
+			result.CapacityBytes, err = s.deliveryCapacity(st, result)
+			if err != nil {
+				return false, err
+			}
 		}
 		st.Orders[id] = result
 		return true, nil
@@ -248,6 +253,7 @@ func (s *Service) ConfirmPayment(ctx context.Context, id string, receipt Payment
 				st.Stock[stockID] = item
 			}
 			order.State = Rejected
+			order.CapacityBytes = 0
 			order.Checkout = ""
 		}
 		st.Orders[id] = order
@@ -353,6 +359,7 @@ func (s *Service) complete(ctx context.Context, id string) (Delivery, error) {
 		current.Settlement = receipt
 		if receipt.Outcome == "succeeded" {
 			current.State = Fulfilled
+			current.CapacityBytes = 0
 		}
 		st.Orders[id] = current
 		order = current

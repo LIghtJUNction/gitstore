@@ -49,7 +49,7 @@ func (s *Service) fulfill(ctx context.Context, st *state, order *storedOrder) er
 	if err != nil {
 		return ErrUnavailable
 	}
-	raw, err := s.open(order.Plan, 1<<20)
+	raw, err := s.open(order.Plan, maxPlanBytes)
 	if err != nil {
 		return err
 	}
@@ -74,7 +74,7 @@ func (s *Service) fulfill(ctx context.Context, st *state, order *storedOrder) er
 				if !ok || item.OrderID != order.ID || item.ProductID != order.ProductID {
 					return ErrConflict
 				}
-				plain, err := s.open(item.Ciphertext, maxItemBytes+4096)
+				plain, err := s.open(item.Ciphertext, maxStockPayloadBytes)
 				if err != nil {
 					return err
 				}

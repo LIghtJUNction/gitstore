@@ -119,7 +119,7 @@ The optional `PaymentCanceler` port and `/orders/{id}/cancel` are available only
 
 GitStore uses `git hash-object`, `git mktree`, `git commit-tree` and a compare-and-swap `git update-ref` on `refs/heads/main`. The old commit ID must still match before a new state becomes visible. Concurrent processes read the winning state and re-evaluate stock and voucher ownership. All serving instances must use the same canonical data repository; independent clones do not coordinate stock.
 
-`store.json` contains the catalog and encrypted business records. Uploaded files and order-specific file deliveries are separate age-encrypted Git blobs referenced by the commit's `files/` tree. File contents are never written to a plaintext staging directory. The default file limit is 16 MiB and can be configured up to 64 MiB. The metadata snapshot has a 16 MiB bound; a full snapshot refuses the new operation while preserving prior state and pending receipts.
+`store.json` contains the catalog and encrypted business records. Uploaded files and order-specific file deliveries are separate age-encrypted Git blobs referenced by the commit's `files/` tree. File contents are never written to a plaintext staging directory. The default file limit is 16 MiB and can be configured up to 64 MiB. The metadata snapshot has a 16 MiB bound. Before requesting payment, each order reserves a conservative metadata budget for delivery, checkout and settlement. Every later catalog or inventory write preserves these pending budgets. Orders that cannot fit fail before financial authorization.
 
 Vouchers contain 32 random bytes and are indexed by SHA-256. Issuance responses, product delivery instructions and inventory contents are age-encrypted. Delivery envelopes are encrypted to the platform fulfillment identity and the buyer's verified recipient. They bind the buyer, order and product. File envelopes also bind the filename, content type, size and order. Successful redemption returns plaintext only after the relevant Git commit succeeds.
 
@@ -144,6 +144,7 @@ The suite uses real bare Git repositories and the HTTP handler. Its payment host
 | Complete merchant-to-buyer workflow | HTTP upload, product creation, stock import, voucher issue, redemption and binary download |
 | Frozen financial consent | Changed product revisions and tampered provider charges fail before authorization |
 | Durable rejection | Rejected orders release inventory; unknown cancellation leaves it reserved |
+| Delivery capacity | Oversize orders fail before payment; later catalog writes cannot consume pending delivery budgets |
 | Private persistence | Git history is inspected for plaintext credentials, vouchers and delivery secrets |
 | Explicit installation | CLI rejects key symlinks, unsafe permissions, repository-contained keys and inherited Git initialization settings |
 
