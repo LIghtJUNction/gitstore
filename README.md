@@ -1,5 +1,9 @@
 # GitStore
 
+<!-- readmeter:views -->
+![README](https://github.com/LIghtJUNction/gh-readmeter/releases/download/portfolio-readmeters/repo-1487656186.gif)![README views (estimated)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FLIghtJUNction%2Fgh-readmeter%2Freleases%2Fassets%2F872169518&query=%24.download_count&label=README%20%E6%9F%A5%E7%9C%8B%E6%AC%A1%E6%95%B0%EF%BC%88%E4%BC%B0%E7%AE%97%EF%BC%89&style=flat-square&labelColor=24292f&color=087f70)
+<!-- /readmeter:views -->
+
 GitStore is a Go backend for shops that deliver text, encrypted files and unique codes. Products, stock ownership, vouchers and orders have one authoritative history in a private bare Git repository. Every successful redemption consumes its voucher and assigns its inventory in the same Git commit.
 
 Merchants compose delivery from three steps: `text`, `file` and `unique_stock`. A workflow can combine these steps, such as instructions, a ZIP file and a distinct activation code. The backend runs the workflow after a valid voucher or a verified payment authorization. Workflow steps are data; they cannot execute shell commands.
